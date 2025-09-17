@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gemini Chat</title>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        textarea { width: 100%; }
+        .response { white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px; }
+        .error { color: #b00020; }
+        form { display: grid; gap: 1rem; }
+        button { padding: 0.6rem 1rem; border-radius: 6px; border: 1px solid #333; background: #111; color: #fff; }
+        .field { display: grid; gap: 0.25rem; }
+        label { font-weight: 600; }
+
+        /* Dark theme for code blocks and inline code */
+        pre {
+            background: #0f172a; /* slate-900 */
+            color: #e5e7eb; /* gray-200 */
+            border-radius: 8px;
+            padding: 1rem;
+            overflow: auto;
+            line-height: 1.5;
+        }
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.95rem;
+        }
+        code {
+            background: #111827; /* gray-900 */
+            color: #e5e7eb;
+            border-radius: 4px;
+            padding: 0.2rem 0.4rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.92rem;
+        }
+    </style>
+    {% csrf_token %}
+    {% load static %}
+    {% load static %}
+</head>
+<body>
+<div class="container">
+    <h1>Gemini Chat</h1>
+    <form method="post" action="{% url 'generate' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="field">
+            <label for="id_mode">Mode</label>
+            {{ form.mode }}
+        </div>
+        <div class="field">
+            <label for="id_prompt">Prompt</label>
+            {{ form.prompt }}
+        </div>
+        <div class="field">
+            <label for="id_image">Image (optional)</label>
+            {{ form.image }}
+        </div>
+        <div class="field">
+            <label for="id_file">File (optional)</label>
+            {{ form.file }}
+        </div>
+        <div>
+            <button type="submit">Send</button>
+        </div>
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+    </form>
+
+    {% if response %}
+        <h2>Response</h2>
+        <div class="response">{{ response_html|safe }}</div>
+    {% endif %}
+    {% if media_url %}
+        <h2>Generated Media</h2>
+        <p><a href="{{ media_url }}" download>Download</a></p>
+        {% if media_type == 'image' %}
+            <img src="{{ media_url }}" alt="Generated image" style="max-width:100%;height:auto;" />
+        {% elif media_type == 'video' %}
+            <video controls style="max-width:100%;height:auto;">
+                <source src="{{ media_url }}" type="video/mp4" />
+            </video>
+        {% endif %}
+    {% endif %}
+</div>
+</body>
+<!-- There is more HTML/boilerplate omitted for brevity. -->
+</html>
+
+
